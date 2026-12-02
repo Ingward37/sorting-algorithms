@@ -1,0 +1,117 @@
+
+import tkinter as tk
+from tkinter import messagebox
+
+
+def calculate_deletions(s):
+    open_brackets = 0
+    deletions = 0
+
+    for char in s:
+        if char == '(':
+            open_brackets += 1
+        elif char == ')':
+            if open_brackets > 0:
+                open_brackets -= 1
+            else:
+                deletions += 1
+
+    # Удаляем оставшиеся незакрытые открывающие скобки
+    deletions += open_brackets
+
+    return deletions
+
+
+def check_brackets():
+    s = entry.get().strip()
+
+    # Проверяем правильность ввода
+    if any(char not in "()" for char in s):
+        messagebox.showerror(
+            "Ошибка",
+            "Введите строку только из круглых скобок!"
+        )
+        return
+
+    result = calculate_deletions(s)
+
+    result_label.config(
+        text=f"Минимальное количество удалений: {result}"
+    )
+
+
+def clear_fields():
+    entry.delete(0, tk.END)
+    result_label.config(text="Результат появится здесь")
+
+
+# Создание окна
+root = tk.Tk()
+root.title("Получение ПСП")
+root.geometry("550x350")
+root.resizable(False, False)
+root.configure(bg="#F0F2F5")
+
+# Заголовок
+title = tk.Label(
+    root,
+    text="Получение правильной скобочной последовательности",
+    font=("Arial", 15, "bold"),
+    bg="#F0F2F5",
+    fg="#263238",
+    wraplength=500
+)
+title.pack(pady=25)
+
+# Подсказка
+description = tk.Label(
+    root,
+    text="Введите строку из круглых скобок:",
+    font=("Arial", 12),
+    bg="#F0F2F5"
+)
+description.pack(pady=10)
+
+# Поле ввода
+entry = tk.Entry(
+    root,
+    font=("Arial", 16),
+    justify="center",
+    width=30
+)
+entry.pack(pady=10)
+
+# Кнопка расчёта
+calculate_button = tk.Button(
+    root,
+    text="Рассчитать",
+    font=("Arial", 12, "bold"),
+    bg="#3978C5",
+    fg="white",
+    width=20,
+    command=check_brackets
+)
+calculate_button.pack(pady=10)
+
+# Кнопка очистки
+clear_button = tk.Button(
+    root,
+    text="Очистить",
+    font=("Arial", 11),
+    width=20,
+    command=clear_fields
+)
+clear_button.pack(pady=5)
+
+# Поле результата
+result_label = tk.Label(
+    root,
+    text="Результат появится здесь",
+    font=("Arial", 12, "bold"),
+    bg="#F0F2F5",
+    fg="#263238"
+)
+result_label.pack(pady=20)
+
+# Запуск приложения
+root.mainloop()
