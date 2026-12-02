@@ -1,0 +1,182 @@
+
+import tkinter as tk
+from tkinter import messagebox
+
+
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+
+def insert(root, value):
+    if root is None:
+        return Node(value)
+
+    current = root
+
+    while True:
+        if value < current.value:
+            if current.left is None:
+                current.left = Node(value)
+                break
+            current = current.left
+
+        elif value > current.value:
+            if current.right is None:
+                current.right = Node(value)
+                break
+            current = current.right
+
+        else:
+            # Повторяющиеся значения не добавляем
+            break
+
+    return root
+
+
+def check_balance(node):
+    if node is None:
+        return 0
+
+    left_height = check_balance(node.left)
+
+    if left_height == -1:
+        return -1
+
+    right_height = check_balance(node.right)
+
+    if right_height == -1:
+        return -1
+
+    if abs(left_height - right_height) > 1:
+        return -1
+
+    return max(left_height, right_height) + 1
+
+
+def calculate():
+    try:
+        numbers = list(map(int, entry.get().split()))
+
+        if not numbers:
+            messagebox.showerror(
+                "Ошибка",
+                "Введите последовательность чисел!"
+            )
+            return
+
+        if 0 not in numbers:
+            messagebox.showerror(
+                "Ошибка",
+                "Последовательность должна заканчиваться нулём!"
+            )
+            return
+
+        # Берём числа до первого нуля
+        zero_index = numbers.index(0)
+        numbers = numbers[:zero_index]
+
+        # Строим двоичное дерево поиска
+        root = None
+
+        for number in numbers:
+            root = insert(root, number)
+
+        # Проверяем сбалансированность
+        if check_balance(root) != -1:
+            result_label.config(
+                text="Результат: YES\nДерево сбалансировано",
+                fg="#16803C"
+            )
+        else:
+            result_label.config(
+                text="Результат: NO\nДерево не сбалансировано",
+                fg="#C62828"
+            )
+
+    except ValueError:
+        messagebox.showerror(
+            "Ошибка",
+            "Введите только целые числа через пробел!"
+        )
+
+
+def clear_fields():
+    entry.delete(0, tk.END)
+    result_label.config(
+        text="Результат появится здесь",
+        fg="#263238"
+    )
+
+
+# Создание окна
+root = tk.Tk()
+root.title("Проверка сбалансированности дерева")
+root.geometry("600x400")
+root.resizable(False, False)
+root.configure(bg="#F0F2F5")
+
+# Заголовок
+title = tk.Label(
+    root,
+    text="Сбалансированное ли дерево?",
+    font=("Arial", 17, "bold"),
+    bg="#F0F2F5",
+    fg="#263238"
+)
+title.pack(pady=25)
+
+# Описание
+description = tk.Label(
+    root,
+    text="Введите последовательность целых чисел,\nзаканчивающуюся нулём:",
+    font=("Arial", 12),
+    bg="#F0F2F5"
+)
+description.pack(pady=12)
+
+# Поле ввода
+entry = tk.Entry(
+    root,
+    font=("Arial", 14),
+    justify="center",
+    width=48
+)
+entry.pack(pady=12)
+
+# Кнопка проверки
+calculate_button = tk.Button(
+    root,
+    text="Проверить дерево",
+    font=("Arial", 12, "bold"),
+    bg="#3978C5",
+    fg="white",
+    width=25,
+    command=calculate
+)
+calculate_button.pack(pady=12)
+
+# Кнопка очистки
+clear_button = tk.Button(
+    root,
+    text="Очистить",
+    font=("Arial", 11),
+    width=20,
+    command=clear_fields
+)
+clear_button.pack(pady=5)
+
+# Результат
+result_label = tk.Label(
+    root,
+    text="Результат появится здесь",
+    font=("Arial", 13, "bold"),
+    bg="#F0F2F5",
+    fg="#263238"
+)
+result_label.pack(pady=25)
+
+# Запуск приложения
+root.mainloop()
